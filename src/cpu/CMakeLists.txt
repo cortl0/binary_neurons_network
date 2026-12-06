@@ -1,12 +1,12 @@
 #
 #   Binary Neurons Network
 #   created by Ilya Shishkin
-#   cortl@8iter.ru
+#   cortl@yandex.ru
 #   https://github.com/cortl0/binary_neurons_network
-#   licensed by GPL v3.0
+#   Licensed under the GNU Affero General Public License v3.0 or later
 #
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.16)
 
 project(bnn-cpu LANGUAGES CXX)
 
