@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com/cortl0/binary_neurons_network
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_THREAD_IMPLEMENTATION_H
 #define BNN_THREAD_IMPLEMENTATION_H
@@ -28,7 +25,7 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
     me->debug_.neuron_.calculation_count_max = 0;
 #endif
 
-    bnn_random_config* thread_random_config = &bnn->threads_.data[thread_number].random_config;
+    bnn_random* thread_random = &bnn->threads_.data[thread_number].random_;
     u_word reaction_rate = bnn->threads_.neurons_per_thread;
     u_word current_neuron_offset;
 
@@ -65,9 +62,9 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
                 bnn->debug_.neuron_.calculation_count_min = ~u_word(0);
                 bnn->debug_.created = 0;
                 bnn->debug_.killed = 0;
-                bnn->debug_.random_.count_get = 0;
-                bnn->debug_.random_.count_put = 0;
-                bnn->debug_.random_.sum_put = 0;
+                bnn->debug_.random_.count_get = bnn->parameters_.random_.debug_.random_.count_get;
+                bnn->debug_.random_.count_put = bnn->parameters_.random_.debug_.random_.count_put;
+                bnn->debug_.random_.sum_put = bnn->parameters_.random_.debug_.random_.sum_put;
 
                 bnn->debug_.consensus_.average = 0;
                 bnn->debug_.consensus_.max = 0;
@@ -89,9 +86,9 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
                     bnn->debug_.created += t.debug_.created;
                     bnn->debug_.killed += t.debug_.killed;
 
-                    bnn->debug_.random_.count_get += t.random_config.debug_.random_.count_get;
-                    bnn->debug_.random_.count_put += t.random_config.debug_.random_.count_put;
-                    bnn->debug_.random_.sum_put += t.random_config.debug_.random_.sum_put;
+                    bnn->debug_.random_.count_get += t.random_.debug_.random_.count_get;
+                    bnn->debug_.random_.count_put += t.random_.debug_.random_.count_put;
+                    bnn->debug_.random_.sum_put += t.random_.debug_.random_.sum_put;
 
 #ifdef DEBUG
                     bnn->debug_.consensus_.average += t.debug_.consensus_.average;
@@ -112,9 +109,8 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
                 bnn->parameters_.quantity_of_initialized_neurons_binary = quantity_of_initialized_neurons_binary;
 
                 bnn->parameters_.candidate_for_kill = bnn_random_pull(
-                            &bnn->random_,
-                            bnn->storage_.size_in_power_of_two,
-                            &bnn->parameters_.random_config);
+                            &bnn->parameters_.random_,
+                            bnn->storage_.size_in_power_of_two);
             }
 #endif
 
@@ -144,7 +140,7 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
 #endif
         }
 
-        current_neuron_offset = me->start_neuron + bnn_random_pull(&bnn->random_, me->length_in_us_in_power_of_two, &me->random_config);
+        current_neuron_offset = me->start_neuron + bnn_random_pull(thread_random, me->length_in_us_in_power_of_two);
         bnn_storage* storage_item = &bnn->storage_.data[current_neuron_offset];
 
 #ifdef DEBUG
@@ -166,7 +162,7 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
                         bnn,
                         &storage_item->binary_,
                         current_neuron_offset,
-                        thread_random_config,
+                        thread_random,
                         thread_number
                     );
             break;
@@ -177,7 +173,7 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
                     (
                         bnn,
                         &storage_item->sensor_,
-                        thread_random_config
+                        thread_random
                     );
             break;
         }
@@ -188,7 +184,7 @@ auto bnn_thread_function = [BNN_LAMBDA_REFERENCE](
                         bnn,
                         &storage_item->motor_,
                         current_neuron_offset,
-                        thread_random_config,
+                        thread_random,
                         thread_number
                     );
             break;

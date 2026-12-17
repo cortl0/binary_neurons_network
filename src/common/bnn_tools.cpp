@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #include "bnn_tools.h"
 
@@ -173,17 +170,12 @@ void bnn_tools::get_debug_string(std::string& s)
         s += "\n";
 #endif
 
-        s += "random bits " + std::to_string(bnn->random_.size_in_power_of_two);
+        s += "random";
         s += " | get " + std::to_string(bnn->debug_.random_.count_get);
         s += " | put " + std::to_string(bnn->debug_.random_.count_put);
         s += " | sum_put " + std::to_string(bnn->debug_.random_.sum_put);
         s += "\n";
 #endif
-
-
-        //printf("%du\n", bnn_random_pull(&bnn->random_, 9, &bnn->parameters_.random_config));
-                //bnn->threads_.data[0].length_in_us_in_power_of_two);
-//        printf("%du\n\n", bnn->threads_.data[bnn->threads_.size - 1].length_in_us_in_power_of_two);
     }
 }
 
@@ -248,154 +240,19 @@ bool bnn_tools::save(std::ofstream& ofs)
 void bnn_tools::save_random()
 {
     save_random_bin();
-    //save_random_csv();
     save_random_csv_line();
 }
 
 void bnn_tools::save_random_bin()
 {
-#if(0)
-    std::ofstream ofs(fs::current_path() / "random.bin", std::ios::binary);
-
-    auto random_array = random_->get_array();
-
-    u_word w;
-
-    for(u_word j = 0; j < random_array.size(); j++)
-    {
-        w = random_array[j];
-        ofs.write(reinterpret_cast<char*>(&w), sizeof(w));
-    }
-
-    ofs.close();
-#endif
 }
-
-union converter
-{
-    u_word w;
-    unsigned char c[4];
-} conv;
 
 void bnn_tools::save_random_csv()
 {
-#if(0)
-    std::ofstream ofs(fs::current_path() / "random.csv", std::ios::binary);
-
-    auto random_array = random_->get_array();
-
-    for(u_word j = 0; j < /*random_array.size()*/1024; j++)
-    {
-        conv.w = random_array[j];
-
-        ofs << (int)conv.c[0] << "\n";
-        ofs << (int)conv.c[1] << "\n";
-        ofs << (int)conv.c[2] << "\n";
-        ofs << (int)conv.c[3] << "\n";
-    }
-
-    ofs.close();
-#endif
 }
 
 void bnn_tools::save_random_csv_line()
 {
-#if(0)
-    std::ofstream ofs(fs::current_path() / "random_line.csv", std::ios::binary);
-
-    union converter
-    {
-        u_word w;
-        u_char c[4];
-        u_short s[2];
-    } conv;
-
-    u_char c;
-
-    if(0)
-    {
-        auto s = std::multiset<u_char>();
-
-        for(u_word j = 0; j < /*random_array.size()*/1024; j++)
-        {
-            conv.w = bnn->random_.data[j];
-
-            for(int i = 0; i < 4; i++)
-                s.insert(conv.c[i]);
-        }
-
-        for(auto i : s)
-            ofs << (int)i << ";";
-
-        ofs << "\n";
-    }
-
-    {
-        size_t max_size = bnn->random_.size;// / 4096;
-
-        auto char_map = std::map<u_char, u_int>();
-        auto char_vector = std::vector<u_char>(max_size * sizeof(u_word));
-
-//        auto m_short = std::map<u_short, u_int>();
-
-        //if(0)
-        for(u_word j = 0; j < max_size; j++)
-        {
-            conv.w = bnn->random_.data[j];
-
-            for(int i = 0; i < 4; i++)
-            {
-                auto it = char_map.find(conv.c[i]);
-
-                if(it == char_map.end())
-                    char_map.insert(std::pair(conv.c[i], 1));
-                else
-                    ++it->second;
-
-                char_vector[j * sizeof(u_word) + i] = conv.c[i];
-            }
-
-//            for(int i = 0; i < 2; i++)
-//            {
-//                auto it = m_short.find(conv.s[i]);
-
-//                if(it == m_short.end())
-//                    m_short.insert(std::make_pair(conv.s[i], 1));
-//                else
-//                    ++it->second;
-//            }
-        }
-
-        size_t counter_c = 0;
-
-        //int counter_s = 0;
-
-        auto c = char_map.begin();
-
-//        auto s = m_short.begin();
-
-        while(counter_c < max_size * sizeof(u_word))//c != char_map.end())// || s != m_short.end())
-        {
-//            if(s != m_short.end())
-//                ofs << counter_s++ << ";" << (int)s++->second << ";";
-
-
-            ofs << counter_c << ";" << (int)char_vector[counter_c] << ";";
-
-            if(counter_c < char_map.size() && c != char_map.end())
-                ofs << (int)c++->second << ";";
-
-            ofs << "\n";
-
-            ++counter_c;
-
-            if(counter_c>=256)
-                break;
-        }
-    }
-
-    ofs.close();
-#endif
 }
 
 void bnn_tools::stop()

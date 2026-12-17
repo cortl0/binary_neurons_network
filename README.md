@@ -113,4 +113,4 @@ https://archiveprogram.github.com/arctic-vault
 - https://github.com/cortl0/binary_neurons_network
 
 ## License
-This project is licensed under the GPL v3.0 - see the LICENSE file for details
+Licensed under the GNU Affero General Public License v3.0 or later

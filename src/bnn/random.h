@@ -1,33 +1,18 @@
-/*
- *   binary neurons network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com/cortl0/binary_neurons_network
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_RANDOM_H
 #define BNN_RANDOM_H
+
+#include <cstdint>
 
 #include "config.h"
 
 struct bnn_random
 {
-    u_word* data{nullptr};
-    u_word size{0}; // words
-    u_word size_in_power_of_two{0}; // bits
-    bnn_error_codes bnn_error_code{bnn_error_codes::ok};
-    //u_word size_words
-};
-
-struct bnn_random_config
-{
-    u_word get_offset{0};
-    u_word get_offset_in_word{0};
-    u_word put_offset_start{0};
-    u_word put_offset_end{0};
-    u_word put_offset{0};
-    u_word put_offset_in_word{0};
+    uint64_t s[4]{0, 0, 0, 0};
 
 #ifdef DEBUG
     debug debug_;

@@ -1,105 +1,95 @@
-/*
- *   binary neurons network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com/cortl0/binary_neurons_network
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_RANDOM_IMPLEMENTATION_H
 #define BNN_RANDOM_IMPLEMENTATION_H
 
 #include "random.h"
-#include "m_sequence.h"
 #include "math.h"
 
-auto bnn_random_push = [BNN_LAMBDA_REFERENCE](
-        bnn_random* random,
-        const bool i,
-        bnn_random_config* config
-        ) -> void
+auto bnn_random_splitmix64 = [BNN_LAMBDA_REFERENCE](uint64_t& x) -> uint64_t
 {
-#ifdef DEBUG
-    config->debug_.random_.sum_put += i * 2 - 1;
-    ++config->debug_.random_.count_put;
-#endif
+    uint64_t z = (x += 0x9e3779b97f4a7c15ULL);
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
+};
 
-    random->data[config->put_offset] =
-            (random->data[config->put_offset] & (~(1 << config->put_offset_in_word)))
-            | (static_cast<u_word>(i) << config->put_offset_in_word);
-
-    ++config->put_offset_in_word;
-
-    if(config->put_offset_in_word >= QUANTITY_OF_BITS_IN_WORD)
-    {
-        config->put_offset_in_word = 0;
-        ++config->put_offset;
-
-        if(config->put_offset >= config->put_offset_end)
-            config->put_offset = 0;
-    }
+auto bnn_random_rotl = [BNN_LAMBDA_REFERENCE](const uint64_t x, int k) -> uint64_t
+{
+    return (x << k) | (x >> (64 - k));
 };
 
 auto bnn_random_set = [BNN_LAMBDA_REFERENCE](
         bnn_random* random,
-        bnn_random_config* config,
-        bnn_m_sequence* m_sequence
+        uint64_t seed
         ) -> void
 {
-    bnn_error_codes bnn_error_code;
-    if((random->size_in_power_of_two < bnn_math_log2_1(&bnn_error_code, QUANTITY_OF_BITS_IN_WORD)) ||
-            (random->size_in_power_of_two >= QUANTITY_OF_BITS_IN_WORD))
-    {
-        random->bnn_error_code = bnn_error_codes::invalid_value;
-    }
+    random->s[0] = bnn_random_splitmix64(seed);
+    random->s[1] = bnn_random_splitmix64(seed);
+    random->s[2] = bnn_random_splitmix64(seed);
+    random->s[3] = bnn_random_splitmix64(seed);
+};
 
-    for(u_word i = config->put_offset_start; i < config->put_offset_end; ++i)
-        for(u_word j = 0; j < QUANTITY_OF_BITS_IN_WORD; ++j)
-            bnn_random_push(random, bnn_m_sequence_next(m_sequence), config);
+auto bnn_random_next = [BNN_LAMBDA_REFERENCE](
+        bnn_random* random
+        ) -> uint64_t
+{
+    const uint64_t result = bnn_random_rotl(random->s[1] * 5, 7) * 9;
+    const uint64_t t = random->s[1] << 17;
+
+    random->s[2] ^= random->s[0];
+    random->s[3] ^= random->s[1];
+    random->s[1] ^= random->s[2];
+    random->s[0] ^= random->s[3];
+
+    random->s[2] ^= t;
+    random->s[3] = bnn_random_rotl(random->s[3], 45);
+
+    return result;
+};
+
+auto bnn_random_push = [BNN_LAMBDA_REFERENCE](
+        bnn_random* random,
+        const bool i
+        ) -> void
+{
+#ifdef DEBUG
+    random->debug_.random_.sum_put += i * 2 - 1;
+    ++random->debug_.random_.count_put;
+#endif
+
+    // TODO: Add protection against all-zero state (s[0] == 0 && s[1] == 0 && s[2] == 0 && s[3] == 0),
+    // which is an invalid absorbing state for Xoshiro256**.
+    random->s[0] ^= (static_cast<uint64_t>(i) + 1) * 0x9e3779b97f4a7c15ULL;
+    bnn_random_next(random);
 };
 
 auto bnn_random_pull = [BNN_LAMBDA_REFERENCE](
         bnn_random* random,
-        u_word bits,
-        bnn_random_config* config
+        u_word bits
         ) -> u_word
 {
 #ifdef DEBUG
-    config->debug_.random_.count_get += bits;
+    random->debug_.random_.count_get += bits;
 #endif
 
-    u_word shift, quantity, data, returnValue = 0;
+    if(!bits)
+        return 0;
 
-    while(bits)
-    {
-        quantity = QUANTITY_OF_BITS_IN_WORD - config->get_offset_in_word;
-        quantity = quantity < bits ? quantity : bits;
-        data = random->data[config->get_offset] >> config->get_offset_in_word;
-        shift = QUANTITY_OF_BITS_IN_WORD - quantity;
-        data <<= shift;
-        data >>= shift;
-        returnValue <<= quantity;
-        returnValue |= data;
-        bits -= quantity;
-        config->get_offset_in_word += quantity;
+    const uint64_t value = bnn_random_next(random);
 
-        if(config->get_offset_in_word >= QUANTITY_OF_BITS_IN_WORD)
-        {
-            config->get_offset_in_word -= QUANTITY_OF_BITS_IN_WORD;
-            ++config->get_offset;
+    if(bits >= QUANTITY_OF_BITS_IN_WORD)
+        return static_cast<u_word>(value);
 
-            if(config->get_offset >= random->size)
-                config->get_offset = 0;
-        }
-    }
-
-    return returnValue;
+    return static_cast<u_word>(value & ((1ULL << bits) - 1));
 };
 
 auto bnn_random_pull_under = [BNN_LAMBDA_REFERENCE](
         bnn_random* random,
-        u_word to,
-        bnn_random_config* config
+        u_word to
         ) -> u_word
 {
     u_word count = 0;
@@ -107,49 +97,7 @@ auto bnn_random_pull_under = [BNN_LAMBDA_REFERENCE](
     while(to >>= 1)
         ++count;
 
-    return bnn_random_pull(random, count, config);
-};
-
-auto bnn_random_corret_sum = [BNN_LAMBDA_REFERENCE](
-        bnn_random* random,
-        s_word correct_value,
-        bnn_random_config* config
-        ) -> bool
-{
-    bool value{true};
-
-    if(correct_value < 0)
-    {
-        value = false;
-        correct_value = -correct_value;
-    }
-
-    for(u_word w = config->put_offset_start; w < config->put_offset_end; ++w)
-    {
-        for(u_word b = 0; b < QUANTITY_OF_BITS_IN_WORD; ++b)
-        {
-            if((random->data[w] & (1 << b)) == value)
-            {
-                --correct_value;
-                config->debug_.random_.sum_put -= value * 2 - 1;
-
-                if(value)
-                {
-                    random->data[w] &= ~(1 << b);
-                }
-                else
-                {
-                    random->data[w] |= (1 << b);
-                }
-            }
-            if(!correct_value)
-                break;
-        }
-        if(!correct_value)
-            break;
-    }
-
-    return !correct_value;
+    return bnn_random_pull(random, count);
 };
 
 #endif // BNN_RANDOM_IMPLEMENTATION_H

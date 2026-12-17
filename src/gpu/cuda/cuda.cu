@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #include "cuda.h"
 
@@ -32,12 +29,6 @@ __global__ void primary_filling(int* bnn_data, int* debug_data)
         debug_data[i] = 0;
 
     bnn_fill_random_of_thread(bnn, thread_number);
-
-//    bnn_random_corret_sum(
-//            &bnn->random_,
-//            bnn->threads_.data[thread_number].random_config.debug_.random_.sum_put,
-//            &bnn->threads_.data[thread_number].random_config);
-
     bnn_set_neurons_of_thread(bnn, thread_number);
     bnn_create_fake_binary_neurons_of_thread(bnn, thread_number);
 
@@ -288,8 +279,6 @@ void cuda::run()
     memory_copy_host_to_device(memory_);
     bnn_shift_pointers(bnn_host, -memory_.offset);
     primary_filling<<<blocks, threads, 0, 0>>>(memory_.device_data, debug_memory.device_data);
-    printf(BNN_CUDA_PRINT_PREFIX "random_.size [%d]\n", bnn_host->random_.size);
-    printf(BNN_CUDA_PRINT_PREFIX "random_.size_in_power_of_two [%d]\n", bnn_host->random_.size_in_power_of_two);
 
     if(!memory_copy_device_to_host(debug_memory))
         logging("fail: memory_copy_device_to_host(debug_memory) out while");
@@ -388,7 +377,5 @@ void cuda::download()
     memory_copy_device_to_host(memory_);
     bnn_shift_pointers(bnn_host, -memory_.offset);
 }
-
 } // namespace gpu
-
 } // namespace bnn

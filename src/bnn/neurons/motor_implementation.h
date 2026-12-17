@@ -1,10 +1,7 @@
-/*
- *   binary neurons network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_NEURONS_MOTOR_IMPLEMENTATION_H
 #define BNN_NEURONS_MOTOR_IMPLEMENTATION_H
@@ -33,7 +30,7 @@ auto bnn_motor_calculate = [BNN_LAMBDA_REFERENCE](
         bnn_bnn* bnn,
         bnn_motor* me,
         u_word me_offset,
-        bnn_random_config* random_config,
+        bnn_random* thread_random,
         u_word thread_number
         ) ->void
 {
@@ -103,13 +100,13 @@ auto bnn_motor_calculate = [BNN_LAMBDA_REFERENCE](
         else if(me->accumulator > 0)
             me->neuron_.output_new = true;
 
-        bnn_neuron_push_random(&bnn->random_, &me->neuron_, random_config);
+        bnn_neuron_push_random(thread_random, &me->neuron_);
         bnn->output_.data[me->world_output_address] = me->neuron_.output_new;
     }
 
     me->accumulator >>= 1;
-    me->accumulator += (bnn_random_pull(&bnn->random_, 1, random_config) << 1) - 1;
-    u_word k = bnn_random_pull(&bnn->random_, bnn->storage_.size_in_power_of_two, random_config);
+    me->accumulator += (bnn_random_pull(thread_random, 1) << 1) - 1;
+    u_word k = bnn_random_pull(thread_random, bnn->storage_.size_in_power_of_two);
 
     if(me->binaries_filled_size < bnn->motor_binaries_.size_per_motor &&
             bnn_neuron::type::binary == bnn->storage_.data[k].neuron_.type_ && bnn->storage_.data[k].binary_.in_work)

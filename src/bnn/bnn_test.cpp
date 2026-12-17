@@ -1,3 +1,8 @@
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
+
 #include <string_view>
 
 #include "unit_tests/common.h"
@@ -82,10 +87,6 @@ int bnn_calculate_settings_test()
         {
             .size = 5
         },
-        .random_
-        {
-            .size_in_power_of_two = 21
-        },
         .storage_
         {
             .size_in_power_of_two = 12
@@ -105,11 +106,9 @@ int bnn_calculate_settings_test()
         ASSERT_EQ(bnn_error_codes::ok, bnn_calculate_settings(&bnn));
         ASSERT_EQ(bnn.motor_binaries_.size_per_motor * bnn.output_.size, bnn.motor_binaries_.size);
 
-        ASSERT_EQ((1 << bnn.random_.size_in_power_of_two) / QUANTITY_OF_BITS_IN_WORD, bnn.random_.size);
         ASSERT_EQ(1 << bnn.storage_.size_in_power_of_two, bnn.storage_.size);
         ASSERT_EQ(1 << bnn.threads_.size_in_power_of_two, bnn.threads_.size);
         ASSERT_EQ((1 << bnn.storage_.size_in_power_of_two) / (1 << bnn.threads_.size_in_power_of_two), bnn.threads_.neurons_per_thread);
-        ASSERT_EQ(bnn.parameters_.random_config.put_offset_end, bnn.random_.size);
 
         u_word size = 0;
         size += sizeof(bnn_bnn);
@@ -117,8 +116,6 @@ int bnn_calculate_settings_test()
         size += sizeof(bool) * bnn.input_.size;
         bnn_calculate_alignment(size);
         size += sizeof(bool) * bnn.output_.size;
-        bnn_calculate_alignment(size);
-        size += sizeof(u_word) * bnn.random_.size;
         bnn_calculate_alignment(size);
         size += sizeof(bnn_storage) * bnn.storage_.size;
         bnn_calculate_alignment(size);
@@ -159,16 +156,9 @@ int bnn_calculate_settings_test()
         ASSERT_EQ(bnn_error_codes::neurons_per_thread_must_be_greater_than_zero, bnn_calculate_settings(&bnn));
     }
 
-    {
-        bnn_bnn bnn = good_bnn;
-        bnn.random_.size_in_power_of_two = QUANTITY_OF_BITS_IN_WORD;
-        ASSERT_EQ(bnn_error_codes::random_size_in_power_of_two_must_be_less_then_quantity_of_bits_in_word, bnn_calculate_settings(&bnn));
-    }
-
     return EXIT_SUCCESS;
 }
 
-//TODO
 int bnn_set_neurons_of_thread_test()
 {
     constexpr bnn_bnn good_bnn
@@ -180,10 +170,6 @@ int bnn_set_neurons_of_thread_test()
         .output_
         {
             .size = 7
-        },
-        .random_
-        {
-            .size_in_power_of_two = 8
         },
         .storage_
         {
@@ -228,8 +214,6 @@ int bnn_set_neurons_of_thread_test()
         bnn_calculate_alignment(size += bnn->input_.size);
         ASSERT_EQ((int64_t)bnn, (int64_t)((char*)bnn->output_.data - size));
         bnn_calculate_alignment(size += bnn->output_.size);
-        ASSERT_EQ((int64_t)bnn, (int64_t)((char*)bnn->random_.data - size));
-        bnn_calculate_alignment(size += bnn->random_.size * sizeof(*bnn->random_.data));
         ASSERT_EQ((int64_t)bnn, (int64_t)((char*)bnn->storage_.data - size));
         bnn_calculate_alignment(size += bnn->storage_.size * sizeof(*bnn->storage_.data));
         ASSERT_EQ((int64_t)bnn, (int64_t)((char*)bnn->motor_binaries_.data - size));
@@ -240,20 +224,11 @@ int bnn_set_neurons_of_thread_test()
 
     {
         bnn_bnn* bnn = prepare();
-        u_word size = 0;
-
-
-
         bnn_fill_threads(bnn);
         u_word thread_number = 0;
         bnn_set_neurons_of_thread(bnn, thread_number);
         thread_number = 1;
         bnn_set_neurons_of_thread(bnn, thread_number);
-
-
-        ///*ASSERT_EQ(bnn_error_codes::ok,*/ bnn_set_neurons_of_thread(bnn, thread_number);//);
-
-
         free(bnn);
     }
 

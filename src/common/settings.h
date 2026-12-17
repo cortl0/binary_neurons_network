@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_COMMON_SETTINGS_H
 #define BNN_COMMON_SETTINGS_H
@@ -17,7 +14,6 @@ struct bnn_settings
     u_word input_length;
     u_word output_length;
     u_word motor_binaries_per_motor;
-    u_word random_size_in_power_of_two;
     u_word quantity_of_threads_in_power_of_two;
 };
 

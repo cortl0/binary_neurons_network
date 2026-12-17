@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #include <iostream>
 #include <thread>
@@ -19,7 +16,6 @@ int main()
         .input_length = 31,
         .output_length = 8,
         .motor_binaries_per_motor = 8,
-        .random_size_in_power_of_two = 22,
         .quantity_of_threads_in_power_of_two = 1, // 2^1=2
     };
 

@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com/cortl0/binary_neurons_network
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_BNN_IMPLEMENTATION_H
 #define BNN_BNN_IMPLEMENTATION_H
@@ -45,20 +42,12 @@ auto bnn_calculate_settings = [BNN_LAMBDA_REFERENCE](
     if(bnn->threads_.neurons_per_thread == 0)
         return bnn_error_codes::neurons_per_thread_must_be_greater_than_zero;
 
-    if(bnn->random_.size_in_power_of_two >= QUANTITY_OF_BITS_IN_WORD)
-        return bnn_error_codes::random_size_in_power_of_two_must_be_less_then_quantity_of_bits_in_word;
-
-    bnn->random_.size = (1 << bnn->random_.size_in_power_of_two) / QUANTITY_OF_BITS_IN_WORD;
-    bnn->parameters_.random_config.put_offset_end = bnn->random_.size;
-
     bnn->parameters_.size = 0;
     bnn->parameters_.size += sizeof(bnn_bnn);
     bnn_calculate_alignment(bnn->parameters_.size);
     bnn->parameters_.size += sizeof(bool) * bnn->input_.size;
     bnn_calculate_alignment(bnn->parameters_.size);
     bnn->parameters_.size += sizeof(bool) * bnn->output_.size;
-    bnn_calculate_alignment(bnn->parameters_.size);
-    bnn->parameters_.size += sizeof(u_word) * bnn->random_.size;
     bnn_calculate_alignment(bnn->parameters_.size);
     bnn->parameters_.size += sizeof(bnn_storage) * bnn->storage_.size;
     bnn_calculate_alignment(bnn->parameters_.size);
@@ -86,10 +75,6 @@ auto bnn_calculate_pointers = [BNN_LAMBDA_REFERENCE](
 
     size += bnn->output_.size;
     bnn_calculate_alignment(size);
-    bnn->random_.data = reinterpret_cast<u_word*>(reinterpret_cast<char*>(bnn) + size);
-
-    size += sizeof(u_word) * bnn->random_.size;
-    bnn_calculate_alignment(size);
     bnn->storage_.data = reinterpret_cast<bnn_storage*>(reinterpret_cast<char*>(bnn) + size);
 
     size += sizeof(bnn_storage) * bnn->storage_.size;
@@ -112,7 +97,6 @@ auto bnn_shift_pointers = [BNN_LAMBDA_REFERENCE](
 {
     bnn->input_.data = reinterpret_cast<bool*>(reinterpret_cast<char*>(bnn->input_.data) + offset);
     bnn->output_.data = reinterpret_cast<bool*>(reinterpret_cast<char*>(bnn->output_.data) + offset);
-    bnn->random_.data = reinterpret_cast<u_word*>(reinterpret_cast<char*>(bnn->random_.data) + offset);
     bnn->storage_.data = reinterpret_cast<bnn_storage*>(reinterpret_cast<char*>(bnn->storage_.data) + offset);
     bnn->motor_binaries_.data = reinterpret_cast<bnn_motor::binary*>(reinterpret_cast<char*>(bnn->motor_binaries_.data) + offset);
     bnn->threads_.data = reinterpret_cast<bnn_thread*>(reinterpret_cast<char*>(bnn->threads_.data) + offset);
@@ -122,18 +106,15 @@ auto bnn_fill_threads = [BNN_LAMBDA_REFERENCE](
         bnn_bnn* bnn
         ) -> void
 {
-    u_word random_array_length_per_thread = bnn->random_.size / bnn->threads_.size;
     u_word start_neuron = 0;
     bnn_error_codes bnn_error_code;
     u_word length_in_us_in_power_of_two = bnn_math_log2_1(&bnn_error_code, bnn->threads_.neurons_per_thread);
 
+    bnn_random_set(&bnn->parameters_.random_, static_cast<uint64_t>(bnn->threads_.size) + 1);
+
     for(u_word i = 0; i < bnn->threads_.size; i++)
     {
         bnn_thread thread;
-        thread.random_config.put_offset_start = random_array_length_per_thread * i;
-        thread.random_config.put_offset = thread.random_config.put_offset_start;
-        thread.random_config.put_offset_end = random_array_length_per_thread * (i + 1);
-        thread.random_config.get_offset = thread.random_config.put_offset_start;
         thread.length_in_us_in_power_of_two = length_in_us_in_power_of_two;
         thread.start_neuron = start_neuron;
         thread.thread_number = i;
@@ -147,17 +128,7 @@ auto bnn_fill_random_of_thread = [BNN_LAMBDA_REFERENCE](
         u_word thread_number
         ) -> void
 {
-    bnn_m_sequence m_sequence;
-    u_word m_sequence_seed = thread_number + bnn->threads_.size;
-    m_sequence.triggers = m_sequence_seed;
-    bnn_m_sequence_set(&m_sequence, bnn->random_.size_in_power_of_two);
-
-    bnn_random_set
-            (
-                &bnn->random_,
-                &bnn->threads_.data[thread_number].random_config,
-                &m_sequence
-            );
+    bnn_random_set(&bnn->threads_.data[thread_number].random_, static_cast<uint64_t>(thread_number) + 1);
 };
 
 auto bnn_set_neurons_of_thread = [BNN_LAMBDA_REFERENCE](
@@ -267,9 +238,8 @@ auto bnn_bnn_function = [BNN_LAMBDA_REFERENCE](
         if(iteration_old < iteration_new)
         {
             bnn->parameters_.candidate_for_kill = bnn_random_pull(
-                        &bnn->random_,
-                        bnn->storage_.size_in_power_of_two,
-                        &bnn->parameters_.random_config);
+                        &bnn->parameters_.random_,
+                        bnn->storage_.size_in_power_of_two);
 
             iteration_old = iteration_new;
         }

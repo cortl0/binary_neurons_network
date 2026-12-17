@@ -1,10 +1,7 @@
-/*
- *   binary neurons network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #include "deviceai.h"
 
@@ -135,7 +132,6 @@ DeviceAI::DeviceAI(u_word motorCount,
             .input_length = static_cast<uint>(qSize.width() * qSize.height() * sensorPixmap->gradation_bit),
             .output_length = motorCount,
             .motor_binaries_per_motor = 16,
-            .random_size_in_power_of_two = 25,
             .quantity_of_threads_in_power_of_two = 1
         };
 
@@ -149,7 +145,6 @@ DeviceAI::DeviceAI(u_word motorCount,
             .input_length = static_cast<uint>(qSize.width() * qSize.height() * sensorPixmap->gradation_bit * 3),
             .output_length = motorCount,
             .motor_binaries_per_motor = 16,
-            .random_size_in_power_of_two = 25,
             .quantity_of_threads_in_power_of_two = 1
         };
 
@@ -178,9 +173,6 @@ void DeviceAI::Go()
     {
         sensorPixmap->X_plus();
         stepOld[3]=brain_->get_output(3);
-        //        QKeyEvent* pe = new QKeyEvent(QEvent::KeyPress, Qt::Key_K, Qt::NoModifier);
-        //        //QApplication::sendEvent(this, pe);
-        //        QApplication::sendEvent(qobject_cast<QMainWindow*>(qApp->topLevelWidgets()[0])->centralWidget()->, pe);
     }
     if(stepOld[4]!=brain_->get_output(4))
     {

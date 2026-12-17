@@ -1,10 +1,7 @@
-/*
- *   Binary Neurons Network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com/cortl0/binary_neurons_network
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_CONFIG_H
 #define BNN_CONFIG_H
@@ -44,7 +41,6 @@ enum bnn_error_codes
     motor_binaries_size_per_motor_must_be_greater_than_zero,
     storage_size_too_small,
     neurons_per_thread_must_be_greater_than_zero,
-    random_size_in_power_of_two_must_be_less_then_quantity_of_bits_in_word,
 
     invalid_value,
     out_of_range,

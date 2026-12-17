@@ -1,10 +1,7 @@
-/*
- *   binary neurons network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_NEURONS_BINARY_IMPLEMENTATION_H
 #define BNN_NEURONS_BINARY_IMPLEMENTATION_H
@@ -85,12 +82,12 @@ auto bnn_binary_create = [BNN_LAMBDA_REFERENCE](
 {
     bnn_thread& thread = bnn->threads_.data[thread_number];
 
-    me->first.address = bnn_random_pull(&bnn->random_, bnn->storage_.size_in_power_of_two, &thread.random_config);
+    me->first.address = bnn_random_pull(&thread.random_, bnn->storage_.size_in_power_of_two);
 
     if(me_offset == me->first.address)
         return false;
 
-    me->second.address = bnn_random_pull(&bnn->random_, bnn->storage_.size_in_power_of_two, &thread.random_config);
+    me->second.address = bnn_random_pull(&thread.random_, bnn->storage_.size_in_power_of_two);
 
     if(me_offset == me->second.address)
         return false;
@@ -166,7 +163,7 @@ auto bnn_binary_calculate = [BNN_LAMBDA_REFERENCE](
         bnn_bnn* bnn,
         bnn_binary* me,
         const u_word me_offset,
-        bnn_random_config* random_config,
+        bnn_random* thread_random,
         u_word thread_number
         ) -> void
 {
@@ -200,7 +197,7 @@ auto bnn_binary_calculate = [BNN_LAMBDA_REFERENCE](
     }
 
     bnn_binary_calculate_body(me, first, second);
-    bnn_neuron_push_random(&bnn->random_, &me->neuron_, random_config);
+    bnn_neuron_push_random(thread_random, &me->neuron_);
 };
 
 #endif // BNN_NEURONS_BINARY_IMPLEMENTATION_H

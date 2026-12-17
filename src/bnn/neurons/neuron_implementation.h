@@ -1,10 +1,7 @@
-/*
- *   binary neurons network
- *   created by Ilya Shishkin
- *   cortl@yandex.ru
- *   https://github.com/cortl0/binary_neurons_network
- *   Licensed under the GNU Affero General Public License v3.0 or later
- */
+// Copyright (C) 2019 Ilya Shishkin cortl@yandex.ru
+// https://github.com
+// Licensed under the GNU Affero General Public License v3.0 or later
+// See LICENSE file in the project root for full license information
 
 #ifndef BNN_NEURONS_NEURON_IMPLEMENTATION_H
 #define BNN_NEURONS_NEURON_IMPLEMENTATION_H
@@ -32,12 +29,11 @@ auto bnn_neuron_set = [BNN_LAMBDA_REFERENCE](
 
 auto bnn_neuron_push_random = [BNN_LAMBDA_REFERENCE](
         bnn_random* random,
-        bnn_neuron* me,
-        bnn_random_config* random_config
+        bnn_neuron* me
         ) -> void
 {
     if(me->output_new != me->output_old)
-        bnn_random_push(random, me->output_new, random_config);
+        bnn_random_push(random, me->output_new);
 };
 
 #endif // BNN_NEURONS_NEURON_IMPLEMENTATION_H
