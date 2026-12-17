@@ -1,0 +1,576 @@
+<!-- Copyright (C) 2026 Ilya Shishkin (cortl@yandex.ru) — Licensed under MIT (see LICENSE-SITE) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Binary Neurons Network (BNN)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --link: #2563eb;
+      --code-bg: #f1f5f9;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+      transition: max-width 0.2s ease;
+    }
+    body.split-mode {
+      max-width: 1400px;
+    }
+    .bnn-toolbar {
+      position: sticky;
+      top: 0;
+      margin: 0 -20px 24px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      z-index: 100;
+      font-size: 13px;
+    }
+    .bnn-brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .bnn-brand:hover {
+      text-decoration: none;
+    }
+    .bnn-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .bnn-nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+    .bnn-nav-link:hover {
+      background: var(--code-bg);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    select, button {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover {
+      background: var(--border);
+    }
+    .bnn-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 2px;
+    }
+    .bnn-check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .bnn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    body.split-mode .bnn-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    body.split-mode.swapped .bnn-col-orig {
+      order: 2;
+    }
+    body.split-mode.swapped .bnn-col-trans {
+      order: 1;
+    }
+    .bnn-col {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    body.split-mode .bnn-col {
+      background: #fcfcfd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+    .bnn-col-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+    body.split-mode .bnn-col-badge {
+      display: block;
+    }
+    h1 {
+      font-size: 1.9rem;
+      line-height: 1.25;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    h2 {
+      font-size: 1.35rem;
+      line-height: 1.35;
+      margin-top: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+      color: var(--accent);
+    }
+    h3 {
+      font-size: 1.1rem;
+      line-height: 1.4;
+      margin-top: 1.4rem;
+      color: var(--accent);
+    }
+    p, li {
+      font-size: 1rem;
+    }
+    ul {
+      padding-left: 1.35rem;
+    }
+    li {
+      margin-bottom: 0.55rem;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 1rem;
+    }
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      word-break: break-word;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.86rem;
+      word-break: normal;
+    }
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .bnn-status {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    footer {
+      margin-top: 64px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    @media (max-width: 768px) {
+      body {
+        padding: 0 14px 48px;
+      }
+      .bnn-toolbar {
+        margin: 0 -14px 18px;
+        padding: 10px 14px;
+      }
+      .bnn-controls {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      select, button {
+        font-size: 16px;
+        padding: 6px 10px;
+      }
+      body.split-mode .bnn-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      body.split-mode .bnn-col {
+        padding: 14px 16px;
+      }
+      h1 {
+        font-size: 1.55rem;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bnn-toolbar">
+    <a href="#README.md" class="bnn-brand">Binary Neurons Network (BNN)</a>
+    <div class="bnn-controls">
+      <span id="bnn-status" class="bnn-status"></span>
+
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="bnn-nav-link">GitHub</a>
+      <a href="#LICENSE" class="bnn-nav-link">BNN License</a>
+      <a href="#LICENSE-SITE" class="bnn-nav-link">Site License</a>
+
+      <label class="bnn-check-label hidden" id="bnn-orig-wrap" title="Show original English side-by-side">
+        <input type="checkbox" id="bnn-show-orig">
+        <span>Show original</span>
+      </label>
+
+      <button id="bnn-swap-btn" class="hidden" title="Swap left and right columns">⇄ Swap</button>
+
+      <label for="bnn-lang">Lang:</label>
+      <select id="bnn-lang">
+        <option value="en">English (Original)</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+        <option value="zh-CN">中文</option>
+      </select>
+    </div>
+  </div>
+
+  <main id="app">Loading...</main>
+
+  <footer>
+    <span>Binary Neurons Network (BNN)</span>
+    <span>Copyright (C) 2019–2026 Ilya Shishkin (<a href="mailto:cortl@yandex.ru">cortl@yandex.ru</a>) — <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+    <span>Licenses: BNN (<a href="#LICENSE">GNU AGPL v3.0+</a>), Site (<a href="#LICENSE-SITE">MIT</a>)</span>
+  </footer>
+
+  <script>
+    const app = document.getElementById('app');
+    const langSelect = document.getElementById('bnn-lang');
+    const showOrigCheck = document.getElementById('bnn-show-orig');
+    const origWrap = document.getElementById('bnn-orig-wrap');
+    const swapBtn = document.getElementById('bnn-swap-btn');
+    const statusEl = document.getElementById('bnn-status');
+
+    if (localStorage.getItem('bnn_lang')) langSelect.value = localStorage.getItem('bnn_lang');
+    if (localStorage.getItem('bnn_show_orig') === 'true') showOrigCheck.checked = true;
+    let isSwapped = localStorage.getItem('bnn_swapped') === 'true';
+
+    function updateLayoutClasses() {
+      const isTranslated = langSelect.value !== 'en';
+      origWrap.classList.toggle('hidden', !isTranslated);
+
+      const isSplit = isTranslated && showOrigCheck.checked;
+      document.body.classList.toggle('split-mode', isSplit);
+      document.body.classList.toggle('swapped', isSplit && isSwapped);
+      swapBtn.classList.toggle('hidden', !isSplit);
+    }
+
+    langSelect.addEventListener('change', () => {
+      localStorage.setItem('bnn_lang', langSelect.value);
+      updateLayoutClasses();
+      loadCurrentPage();
+    });
+
+    showOrigCheck.addEventListener('change', () => {
+      localStorage.setItem('bnn_show_orig', showOrigCheck.checked);
+      updateLayoutClasses();
+      loadCurrentPage();
+    });
+
+    swapBtn.addEventListener('click', () => {
+      isSwapped = !isSwapped;
+      localStorage.setItem('bnn_swapped', isSwapped);
+      updateLayoutClasses();
+    });
+
+    function resolvePath(base, rel) {
+      if (rel.startsWith('/')) return rel.slice(1);
+      const stack = base.split('/');
+      stack.pop();
+      for (const part of rel.split('/')) {
+        if (part === '.' || part === '') continue;
+        if (part === '..') stack.pop();
+        else stack.push(part);
+      }
+      return stack.join('/');
+    }
+    function renderMarkdown(md, currentPath) {
+      const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const codeBlocks = [];
+      const mdWithPlaceholders = md.replace(/\r\n/g, '\n').replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const id = codeBlocks.length;
+        codeBlocks.push(`<pre><code class="language-${escapeHtml(lang)}">${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `\n\n@@CODEBLOCK_${id}@@\n\n`;
+      });
+
+      const formatInline = (text) => {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+        out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+          const imgSrc = /^(https?:)?\/\//.test(src) ? src : resolvePath(currentPath, src);
+          return `<img src="${imgSrc}" alt="${alt}">`;
+        });
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+          if (/^(https?:\/\/|mailto:)/.test(href)) {
+            return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+          }
+          const target = resolvePath(currentPath, href);
+          if (target === 'LICENSE' || target === 'LICENSE-SITE' || target.endsWith('.md')) {
+            return `<a href="#${target}">${label}</a>`;
+          }
+          const repoBase = ['https://', 'github.com', '/cortl0/binary_neurons_network/tree/master/'].join('');
+          return `<a href="${repoBase}${target}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+        });
+        return out;
+      };
+
+      const blocks = mdWithPlaceholders.trim().split(/\n\s*\n/);
+      return blocks.map(block => {
+        const trimmed = block.trim();
+        const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (codeMatch) return codeBlocks[Number(codeMatch[1])];
+
+        const lines = trimmed.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return '';
+        if (lines[0].startsWith('# ')) return `<h1>${formatInline(lines[0].slice(2))}</h1>`;
+        if (lines[0].startsWith('## ')) return `<h2>${formatInline(lines[0].slice(3))}</h2>`;
+        if (lines[0].startsWith('### ')) return `<h3>${formatInline(lines[0].slice(4))}</h3>`;
+        if (lines.every(l => l.startsWith('* ') || l.startsWith('- '))) {
+          const items = lines.map(l => `<li>${formatInline(l.slice(2))}</li>`).join('');
+          return `<ul>${items}</ul>`;
+        }
+        return `<p>${lines.map(formatInline).join(' ')}</p>`;
+      }).join('\n');
+    }
+
+    async function translateContainer(containerEl, targetLang) {
+      if (targetLang === 'en') return;
+      statusEl.textContent = 'Translating...';
+
+      const blocks = Array.from(containerEl.querySelectorAll('h1, h2, h3, p, li, div.bnn-plain'))
+        .filter(el => !el.closest('pre') && el.textContent.trim().length > 0);
+
+      const host = ['translate', 'googleapis', 'com'].join('.');
+      const endpoint = '/translate_a/single?client=gtx&sl=en&tl=';
+      const sep = '\n|||\n';
+
+      const prepared = [];
+      for (const el of blocks) {
+        const origHtml = el.innerHTML.trim();
+        if (!origHtml) continue;
+
+        const cacheKey = 'bnn_html_' + targetLang + '_' + origHtml;
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          el.innerHTML = cached;
+          continue;
+        }
+
+        const tags = [];
+        const masked = origHtml.replace(/<(code|strong|em|a|img)\b[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/gi, (match) => {
+          const id = tags.length;
+          tags.push(match);
+          return ` [[${id}]] `;
+        });
+
+        prepared.push({ el, origHtml, masked, tags, cacheKey });
+      }
+
+      let batch = [];
+      let batchLen = 0;
+      const batches = [];
+      for (const item of prepared) {
+        if (batchLen + item.masked.length > 1800 && batch.length > 0) {
+          batches.push(batch);
+          batch = [];
+          batchLen = 0;
+        }
+        batch.push(item);
+        batchLen += item.masked.length + sep.length;
+      }
+      if (batch.length > 0) batches.push(batch);
+
+      for (const group of batches) {
+        const joined = group.map(item => item.masked).join(sep);
+        try {
+          const url = 'https://' + host + endpoint + targetLang + '&dt=t&q=' + encodeURIComponent(joined);
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data[0]) {
+            const fullTranslated = data[0].map(part => part[0]).join('');
+            const parts = fullTranslated.split(/\s*\|\|\|\s*/);
+
+            for (let i = 0; i < group.length; i++) {
+              const item = group[i];
+              if (!parts[i]) continue;
+              let resultHtml = parts[i];
+
+              for (let t = 0; t < item.tags.length; t++) {
+                let tagHtml = item.tags[t];
+                const tagMatch = tagHtml.match(/^<(strong|em|a\b[^>]*)>([\s\S]*?)<\/\1>$/i);
+                if (tagMatch) {
+                  const innerText = tagMatch[2];
+                  if (!innerText.includes('<') && !/^https?:\/\//.test(innerText)) {
+                    const subUrl = 'https://' + host + endpoint + targetLang + '&dt=t&q=' + encodeURIComponent(innerText);
+                    const subRes = await fetch(subUrl);
+                    if (subRes.ok) {
+                      const subData = await subRes.json();
+                      if (subData && subData[0]) {
+                        const trInner = subData[0].map(p => p[0]).join('');
+                        const closeTag = tagMatch[1].split(' ')[0];
+                        tagHtml = `<${tagMatch[1]}>${trInner}</${closeTag}>`;
+                      }
+                    }
+                  }
+                }
+                resultHtml = resultHtml.replace(new RegExp(`\\s*\\[\\[${t}\\]\\]\\s*`), ' ' + tagHtml + ' ');
+              }
+
+              resultHtml = resultHtml.replace(/\s+([.,:;!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+              item.el.innerHTML = resultHtml;
+              try { sessionStorage.setItem(item.cacheKey, resultHtml); } catch (err) {}
+            }
+          }
+        } catch (e) {
+          statusEl.textContent = 'Translation limit reached, try again shortly';
+          return;
+        }
+      }
+      statusEl.textContent = '';
+    }
+
+    async function renderContent(htmlContent) {
+      const targetLang = langSelect.value;
+      const isSplit = targetLang !== 'en' && showOrigCheck.checked;
+
+      if (isSplit) {
+        app.innerHTML = [
+          '<div class="bnn-grid">',
+            '<section class="bnn-col bnn-col-orig">',
+              '<div class="bnn-col-badge">Original (English)</div>',
+              '<div class="bnn-body">' + htmlContent + '</div>',
+            '</section>',
+            '<section class="bnn-col bnn-col-trans">',
+              '<div class="bnn-col-badge">Translation (' + targetLang.toUpperCase() + ')</div>',
+              '<div class="bnn-body">' + htmlContent + '</div>',
+            '</section>',
+          '</div>'
+        ].join('');
+        const transBody = app.querySelector('.bnn-col-trans .bnn-body');
+        await translateContainer(transBody, targetLang);
+      } else {
+        app.innerHTML = '<div class="bnn-col">' + htmlContent + '</div>';
+        if (targetLang !== 'en') {
+          await translateContainer(app, targetLang);
+        }
+      }
+    }
+
+    async function loadCurrentPage() {
+      const path = location.hash ? location.hash.slice(1) : 'README.md';
+      statusEl.textContent = '';
+      updateLayoutClasses();
+
+      try {
+        if (window.location.protocol === 'file:') {
+          throw new Error('FILE_PROTOCOL');
+        }
+        const res = await fetch(path);
+        if (!res.ok) throw new Error('404');
+        const text = await res.text();
+        const isMarkdown = path.toLowerCase().endsWith('.md');
+        let html = '';
+        if (isMarkdown) {
+          html = renderMarkdown(text, path);
+        } else {
+          const safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+          const paragraphs = safeText.split(/\n\s*\n/).map(p =>
+            '<div class="bnn-plain" style="white-space: pre-wrap; margin-bottom: 1rem; font-size: 0.92rem; line-height: 1.55;">' + p + '</div>'
+          ).join('');
+          html = '<p><a href="#README.md">↑ Return to Binary Neurons Network</a></p>' + paragraphs;
+        }
+        await renderContent(html);
+        window.scrollTo(0, 0);
+      } catch (err) {
+        let errorHtml = '';
+        if (err.message === 'FILE_PROTOCOL') {
+          errorHtml = [
+            '<h1>Local Preview Required</h1>',
+            '<p>Opening <code>index.html</code> directly via <code>file://</code> blocks loading <code>README.md</code> due to browser security restrictions (CORS).</p>',
+            '<p>To preview the site locally, serve the repository root over HTTP:</p>',
+            '<ul>',
+              '<li>Open a terminal in the repository root directory.</li>',
+              '<li>Run <code>python3 -m http.server 8000</code>.</li>',
+              '<li>Open <code>http://localhost:8000</code> in your browser.</li>',
+            '</ul>'
+          ].join('');
+        } else {
+          errorHtml = [
+            '<h1>Page Not Found: <code>' + path + '</code></h1>',
+            '<p><a href="#README.md">↑ Return to Binary Neurons Network</a></p>'
+          ].join('');
+        }
+        await renderContent(errorHtml);
+      }
+    }
+
+    window.addEventListener('hashchange', loadCurrentPage);
+    loadCurrentPage();
+  </script>
+</body>
+</html>
