@@ -131,7 +131,7 @@ cmake --build .
 
 ## Links & Community
 
-* **Site:** [https://cortl0.github.io/binary_neurons_network](https://cortl0/github.io/binary_neurons_network)
+* **Site:** [https://cortl0.github.io/binary_neurons_network](https://cortl0.github.io/binary_neurons_network)
 * **Repository:** [https://github.com/cortl0/binary_neurons_network](https://github.com/cortl0/binary_neurons_network)
 * **Telegram Channel:** [t.me/artificial_intelligence_bnn](https://t.me/artificial_intelligence_bnn)
 * **Telegram Discussion Group:** [t.me/artificial_intelligence_bnn_grp](https://t.me/artificial_intelligence_bnn_grp)
